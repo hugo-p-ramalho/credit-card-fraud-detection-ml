@@ -2,6 +2,10 @@
 
 A reproducible Python project for ranking credit card transactions for fraud review. The experiment compares supervised classifiers under extreme class imbalance, translates their scores into an alert policy, and explains the selected model with SHAP. It extends an educational challenge from Digital Innovation One (DIO).
 
+[![CI](https://github.com/hugo-p-ramalho/credit-card-fraud-detection-ml/actions/workflows/ci.yml/badge.svg)](https://github.com/hugo-p-ramalho/credit-card-fraud-detection-ml/actions/workflows/ci.yml)
+
+**Review the project** · [Executed notebook](notebooks/fraud_detection.ipynb) · [Held-out results](#threshold-selection-and-final-test) · [Model card](docs/model-card.md) · [Portfolio summary](docs/portfolio-summary.md)
+
 ## Business problem and dataset
 
 Reviewing every transaction is impractical. A useful review policy must catch fraud while keeping false alerts within the team's capacity. This benchmark contains 284,807 transactions and 492 frauds (0.173%). Predicting “legitimate” for every row produces **99.83% accuracy and 0% fraud recall** on the raw dataset.
@@ -19,6 +23,12 @@ The [official CSV](https://storage.googleapis.com/download.tensorflow.org/data/c
 ![Training class balance and distributions of Amount and Time](reports/eda.png)
 
 The [architecture and methodology](docs/architecture.md) includes the pipeline diagram and leakage controls. See the [executed notebook](notebooks/fraud_detection.ipynb) for the data audit, tables and plots.
+
+## Extensions to the DIO challenge
+
+The challenge compares Logistic Regression, Random Forest and XGBoost and explores lowering the review threshold from 0.5 to 0.3. This implementation adds a majority-class baseline, removes exact duplicate signatures before splitting, and reserves a separate threshold-validation set. It uses average precision for model selection because it measures how well the model ranks rare positives across cutoffs. Recall then drives the separately defined review policy, subject to a validation precision constraint to account for false alerts.
+
+The notebook and command line call the same pipeline. The repository includes tests for split reproducibility, fold-local preprocessing, XGBoost weighting and threshold selection. The model card and Streamlit prototype show how to interpret the score and use the frozen cutoff in a review simulation.
 
 ## Model comparison
 
@@ -63,7 +73,7 @@ and 61 additional false alerts. Under changing prevalence, review volume and pre
 
 The largest mean absolute attributions in the reproducible SHAP sample were `V14`, `V7`, `V15`, `V4`, `V8`.
 In the displayed validation fraud case, the score was 0.9998, starting from
-a background mean of 0.0000. The largest local contributions were `V14` (+0.5763), `V7` (+0.1462), `V12` (+0.0907).
+a background mean of 0.000041. The largest local contributions were `V14` (+0.5763), `V7` (+0.1462), `V12` (+0.0907).
 The signed values show how inputs move the model score for this case.
 Attributions depend on the background and can shift with correlated inputs. The PCA components have no disclosed business interpretation.
 
@@ -104,6 +114,8 @@ Use `streamlit run app.py` after training to open the educational scoring protot
 
 ## Run on Google Colab
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hugo-p-ramalho/credit-card-fraud-detection-ml/blob/main/notebooks/fraud_detection.ipynb)
+
 Open a CPU runtime and execute the cell below. Afterwards, run `!python -m fraud.run --jobs 1` or open and run the notebook cells in the cloned repository. The tested local Python version is 3.12.
 
 ```python
@@ -128,6 +140,6 @@ The [model card](docs/model-card.md) describes scope, limitations and the select
 
 ## Resumo em português
 
-Projeto de portfólio de detecção de fraudes em transações de cartão de crédito, baseado em um desafio da DIO. A análise explora dados desbalanceados, compara modelos com validação cruzada e escolhe um limiar de revisão em dados de validação. O desempenho é medido em teste reservado e interpretado com SHAP. O repositório inclui notebook executado, testes e um protótipo em Streamlit.
+Projeto de portfólio de detecção de fraudes em transações de cartão de crédito, baseado em um desafio da DIO. A análise explora dados desbalanceados, compara modelos com validação cruzada e escolhe um limiar de revisão em dados de validação. O desempenho é medido em teste reservado e interpretado com SHAP. O XGBoost identificou 75 de 95 fraudes no teste, com 64 falsos alertas, recall de 78,9%, precisão de 54,0% e AP de 0,7901. O repositório inclui notebook executado, testes e um protótipo em Streamlit.
 
 **Author** · [Hugo P. Ramalho](https://github.com/hugo-p-ramalho)
